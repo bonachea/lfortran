@@ -202,7 +202,6 @@ jobs:
       # The Pixi tasks for local coarray runs (ci/caffeine_build.sh and
       # ci/caffeine_run.sh), once with basic arguments.
       - name: Test Pixi coarray tasks
-        if: ${{ inputs.scope == 'exhaustive' && matrix.llvm-version == '11' && !contains(matrix.os, 'macos') }}
         shell: bash -e {0}
         run: |
             pixi run -e llvm11 caffeine --verbose
