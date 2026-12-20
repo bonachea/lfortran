@@ -9,8 +9,9 @@
 # Usage: pixi run -e llvm11 caffeine [--force] [install.sh args...]
 set -euo pipefail
 
-# Release 0.8.4, the commit ci/test_caffeine.sh tests.
-commit=0f9ca691cbe6782838266a9bb5005ae187f253a2
+# Use the same commit ci/test_caffeine.sh tests.
+eval $(grep caffeine_commit= $(dirname "$0")/test_caffeine.sh)
+test -n $caffeine_commit
 
 force=false
 install_args=()
@@ -44,8 +45,9 @@ fi
 
 # Don't delete $prefix, allowing Caffeine to re-use the GASNet install.
 rm -rf "$src"
-git clone https://github.com/BerkeleyLab/caffeine.git "$src"
-git -C "$src" checkout "$commit"
+#git clone https://github.com/BerkeleyLab/caffeine.git "$src"
+git clone https://github.com/bonachea/caffeine.git "$src"
+git -C "$src" checkout "$caffeine_commit"
 
 # Pixi puts $LFORTRAN_BUILD_DIR/src/bin first on PATH.
 export FC=lfortran

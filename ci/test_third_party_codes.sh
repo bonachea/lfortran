@@ -134,8 +134,14 @@ time_section "🧪 Testing conda-forge fpm" '
 '
 
 time_section "🧪 Testing caffeine" '
-  git clone -b main https://github.com/BerkeleyLab/caffeine.git
+  # Use the same commit ci/test_caffeine.sh tests.
+  eval $(grep caffeine_commit= $(dirname "$0")/test_caffeine.sh)
+  test -n $caffeine_commit
+
+  #git clone -b main https://github.com/BerkeleyLab/caffeine.git
+  git clone -b main https://github.com/bonachea/caffeine.git
   cd caffeine
+  git checkout $caffeine_commit
 
   fpm --version
 
@@ -149,10 +155,6 @@ time_section "🧪 Testing caffeine" '
        ( echo ; set -x ; w=$(which $tool) ; ls -al $w ; ls -alhL $w ; $tool --version )
     fi
   done
-
-  # Release 0.8.4
-  git checkout 0.8.4
-  assert_git_commit 0f9ca691cbe6782838266a9bb5005ae187f253a2
 
   # Now build and test caffeine with LFortran
   ./install.sh --yes --prefix=$PWD/inst --verbose --enable-rpath --enable-debug

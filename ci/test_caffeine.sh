@@ -73,11 +73,14 @@ fi # reference
 
 # Clone caffeine
 
-git clone -b main https://github.com/BerkeleyLab/caffeine.git
+#git clone -b main https://github.com/BerkeleyLab/caffeine.git
+git clone -b main https://github.com/bonachea/caffeine.git
 cd caffeine
 
-# Release 0.8.4
-git checkout 0f9ca691cbe6782838266a9bb5005ae187f253a2
+# Release 0.9.0
+# Note that ci/caffeine_build.sh also relies on this line:
+caffeine_commit=33c0eaf5 ## FIXME
+git checkout $caffeine_commit
 
 # Toolchain setup
 
