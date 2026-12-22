@@ -59,11 +59,7 @@ if [[ ! -f "$prefix/lib/libcaffeine.a" ]]; then
   exit 1
 fi
 
-libs=(-lcaffeine -lgasnet-smp-seq)
-if [[ $(uname -s) == Linux ]] ; then
-  # GASNet calls shm_open, which glibc < 2.34 keeps in librt.
-  libs+=(-lrt)
-fi
+libs=(-lcaffeine-smp-seq -lgasnet-smp-seq)
 
 "$build/src/bin/lfortran" "$file" "$@" -o "$exe" -L"$prefix/lib" "${libs[@]}"
 "$prefix/bin/gasnetrun_smp" -n "${images:-${CAF_IMAGES:-2}}" "$exe"
