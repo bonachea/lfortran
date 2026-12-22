@@ -114,6 +114,12 @@ echo "CXX=${CXX}"
 command -v "$CC"
 "$CC" --version
 
+if [[ $(uname -s) == Linux ]] ; then
+  # GASNet calls shm_open, which glibc < 2.34 (such as the conda sysroot)
+  # keeps in librt.
+  LIBS="-lrt"
+fi
+
 # Build caffeine
 
 ./install.sh --yes --prefix=$PWD/inst --verbose --enable-rpath --enable-debug
@@ -200,13 +206,6 @@ opencoarrays_unsupported+=" coarrays_98"  # gfortran 13.4 rejects a coindexed ac
 opencoarrays_unsupported+=" coarrays_99"  # gfortran 13.4 + OpenCoarrays put garbage into a character(len=*) coarray dummy section, d(1:2)[n] = ["p", "q"] (error stop 3)
 opencoarrays_unsupported+=" coarrays_100"  # gfortran 13.4 rejects a coindexed actual argument of an INTENT(INOUT) dummy ("Non-variable expression in variable definition context"); gfortran 16.2 compiles it
 
-gasnet_libs=(-lgasnet-smp-seq)
-if [[ $(uname -s) == Linux ]] ; then
-  # GASNet calls shm_open, which glibc < 2.34 (such as the conda sysroot)
-  # keeps in librt.
-  gasnet_libs+=(-lrt)
-fi
-
 # loop over $tests
 while IFS=';' read -r -u 3 testfile num_images extra_args extrafiles || [[ -n "$testfile" ]]; do
 
@@ -232,8 +231,8 @@ lfortran "$@" $extrafiles $testfile \
     $extra_args \
     -o "${base}_lf.out" \
     -L$PWD/caffeine/inst/lib \
-    -lcaffeine \
-    "${gasnet_libs[@]}"
+    -lcaffeine-smp-seq \
+    -lgasnet-smp-seq
 
 # ----------------------------------------
 # Run LFortran executable
