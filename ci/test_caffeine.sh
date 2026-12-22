@@ -201,6 +201,7 @@ opencoarrays_unsupported+=" coarrays_99"  # gfortran 13.4 + OpenCoarrays put gar
 opencoarrays_unsupported+=" coarrays_100"  # gfortran 13.4 rejects a coindexed actual argument of an INTENT(INOUT) dummy ("Non-variable expression in variable definition context"); gfortran 16.2 compiles it
 
 # loop over $tests
+test_i=0
 while IFS=';' read -r -u 3 testfile num_images extra_args extrafiles || [[ -n "$testfile" ]]; do
 
 if [ -z "$num_images" ]; then
@@ -220,13 +221,16 @@ base=$(basename "$testfile" .f90)
 # ----------------------------------------
 # Compile with LFortran + caffeine
 # ----------------------------------------
+compile_args=("$@" $extrafiles $testfile $extra_args -o "${base}_lf.out")
 
-lfortran "$@" $extrafiles $testfile \
-    $extra_args \
-    -o "${base}_lf.out" \
-    -L$PWD/caffeine/inst/lib \
-    -lcaffeine-smp-seq \
-    -lgasnet-smp-seq
+# Exercise four different equivalent ways to specify the Caffeine location:
+((test_i += 1))
+case $((test_i % 4)) in
+  0) lfortran "${compile_args[@]}" -L$PWD/caffeine/inst/lib -lcaffeine-smp-seq -lgasnet-smp-seq ;;
+  1) lfortran --coarray-lib-dir=$PWD/caffeine/inst/lib  "${compile_args[@]}" ;;
+  2) env LFORTRAN_COARRAY_LIB_DIR=$PWD/caffeine/inst/lib lfortran "${compile_args[@]}" ;;
+  3) $PWD/caffeine/inst/bin/caf "${compile_args[@]}" ;;
+esac
 
 # ----------------------------------------
 # Run LFortran executable
